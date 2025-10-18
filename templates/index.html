@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> 🐕 Dog Breed Classifier - Best CNN</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .file-input {
+            margin: 20px 0;
+        }
+        .upload-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .upload-btn:hover {
+            background-color: #0056b3;
+        }
+        .upload-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .preview {
+            margin: 20px 0;
+        }
+        .preview img {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        .prediction {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        .confidence {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .top5 {
+            margin-top: 20px;
+        }
+        .top5 h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .top5-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+        .error {
+            color: #dc3545;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐕 Dog Breed Classifier</h1>
+        <p style="text-align: center; color: #666;">Using Best CNN Model</p>
+        
+        <div class="upload-section">
+            <input type="file" id="imageInput" accept="image/*" class="file-input">
+            <br>
+            <button onclick="predictBreed()" id="predictBtn" class="upload-btn">Predict Breed</button>
+        </div>
+        
+        <div class="preview" id="preview" style="display: none;">
+            <img id="previewImg" src="" alt="Preview">
+        </div>
+        
+        <div class="loading" id="loading" style="display: none;">
+            Analyzing image... Please wait...
+        </div>
+        
+        <div class="error" id="error" style="display: none;"></div>
+        
+        <div class="results" id="results">
+            <div class="prediction" id="prediction"></div>
+            <div class="confidence" id="confidence"></div>
+            <div class="top5">
+                <h3>Top 5 Predictions:</h3>
+                <div id="top5List"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Preview image when file is selected
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('preview').style.display = 'block';
+                    document.getElementById('results').style.display = 'none';
+                    document.getElementById('error').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function predictBreed() {
+            const fileInput = document.getElementById('imageInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image first!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('predictBtn').disabled = true;
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('predictBtn').disabled = false;
+
+                if (data.error) {
+                    document.getElementById('error').textContent = 'Error: ' + data.error;
+                    document.getElementById('error').style.display = 'block';
+                } else {
+                    // Display results
+                    document.getElementById('prediction').textContent = data.predicted_breed.replace(/_/g, ' ');
+                    document.getElementById('confidence').textContent = `Confidence: ${(data.confidence * 100).toFixed(2)}%`;
+                    
+                    // Display top 5 predictions
+                    const top5List = document.getElementById('top5List');
+                    top5List.innerHTML = '';
+                    data.top5_predictions.forEach((pred, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'top5-item';
+                        item.innerHTML = `
+                            <span>${index + 1}. ${pred.breed.replace(/_/g, ' ')}</span>
+                            <span>${(pred.confidence * 100).toFixed(2)}%</span>
+                        `;
+                        top5List.appendChild(item);
+                    });
+                    
+                    document.getElementById('results').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('predictBtn').disabled = false;
+                document.getElementById('error').textContent = 'Error: ' + error.message;
+                document.getElementById('error').style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html> 
