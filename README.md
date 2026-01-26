@@ -3,7 +3,7 @@
 This project explores and compares different deep learning approaches for **dog breed classification** using the [Stanford Dogs Dataset](http://vision.stanford.edu/aditya86/ImageNetDogs/).  
 We implemented multiple Convolutional Neural Networks (CNNs) and a **ResNet50 transfer learning** model, followed by a simple Flask web application for real-time predictions.
 
-## 📊 Project Overview
+## Project Overview
 
 ### 1. CustomCNN (Baseline)
 - **Architecture:** 3 convolutional layers + 2 fully connected layers  
@@ -28,7 +28,7 @@ We implemented multiple Convolutional Neural Networks (CNNs) and a **ResNet50 tr
 - **Inference time:** 0.063s per image
 - **Key benefits:** High accuracy with fewer trainable parameters (≈1.1M).
 
-## 🖥️ Flask Web Application
+## Flask Web Application
 
 A lightweight Flask app allows:
 - Uploading an image of a dog
@@ -42,24 +42,24 @@ A lightweight Flask app allows:
 | GoldenRetriever.jpg  | Golden Retriever        | 95.2%       |
 | Bulldog.jpg          | Boston Terrier (misclass.) | 87.1%   |
 
-## 🚀 Future Improvements
+## Future Improvements
 - Fine-tuning all ResNet50 layers instead of only the top
 - More aggressive data augmentation
 - Higher input resolution for improved detail detection
 
-## ⚠️ Note on Dataset
+## Note on Dataset
 The Stanford Dogs Dataset is **not included in this repository** to respect license terms.  
 To use the project:
 1. Download the dataset separately  
 2. Ensure it’s listed in `.gitignore` to avoid accidental uploads
 
-## 🧰 Tech Stack
+## Tech Stack
 - Python / PyTorch
 - Flask
 - NumPy, Matplotlib
 - ResNet50 (pretrained on ImageNet)
 
-## 📜 License
+## License
 This project is for educational purposes
 Please respect dataset licensing and do not redistribute the dataset with the code.
 
